@@ -199,12 +199,11 @@ function stateLine(m, k, s, e, st) {
 }
 
 // Drugi ✓ w kształcie stopera: „wzięte o czasie” — zapisuje godzinę z planu zamiast bieżącej.
-// Tylko dziś (w innym dniu zwykły ✓ i tak zapisuje godzinę z planu) i tylko dla dawek bez wpisu.
+// Dziś i w poprzednich dniach, tylko dla dawek bez wpisu.
 const MED_WATCH_SVG = `<svg viewBox="0 0 32 36" aria-hidden="true" focusable="false"><path d="M12.5 2.5h7M16 2.5v5M25.5 8.5l2.5 2.5"/><circle cx="16" cy="21" r="13"/><path class="tick" d="M10 21.5l4.3 4.3L22.3 17"/></svg>`;
 // Przed oknem „na czas” (plan − próg) nie ma jeszcze czego potwierdzać: nie zapisujemy dawki z przyszłości.
 const medPlanReady = (k, s, onTime, now = Date.now()) => now >= timeTs(k, s) - onTime * 60000;
 function planBtnHtml(act, name, k, s, onTime, data) {
-  if (k !== todayKey()) return '';
   return `<button class="mcheck mwatch" data-act="${act}" data-k="${k}" ${data} aria-disabled="${!medPlanReady(k, s, onTime)}"
               aria-label="${esc(name)}: wzięte o czasie, ${s}" title="Wzięte o czasie (${s})">${MED_WATCH_SVG}</button>`;
 }

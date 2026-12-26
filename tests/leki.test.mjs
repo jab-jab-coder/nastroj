@@ -155,7 +155,7 @@ describe('odhaczanie dawek', () => {
     assert.deepEqual(app.stored(K.log)[TODAY].map(x => [x.s, x.t]), [['12:30', at(TODAY, '12:30')]]);
   });
 
-  test('znaczek stopera: przy leku i pakiecie dziś, znika po zapisie, nie ma go w innym dniu', async () => {
+  test('znaczek stopera: przy leku i pakiecie dziś, znika po zapisie; w poprzednich dniach też, zawsze aktywny', async () => {
     const app = boot({ storage: base({ [K.packs]: [{ id: 'p1', name: 'Poranne', at: '08:00', items: ['m3'] }] }) });
     const html = k => app.call('medsTodayHtml', k);
     const n = (k, act) => html(k).split(`data-act="${act}"`).length - 1;
@@ -167,7 +167,23 @@ describe('odhaczanie dawek', () => {
     await app.click('med-pack-take-plan', { k: TODAY, p: 'p1' });
     assert.equal(n(TODAY, 'med-take-plan'), 1);
     assert.equal(n(TODAY, 'med-pack-take-plan'), 0);
-    assert.doesNotMatch(html(YESTERDAY), /-take-plan/);
+    assert.equal(n(YESTERDAY, 'med-take-plan'), 2);
+    assert.equal(n(YESTERDAY, 'med-pack-take-plan'), 1);
+    assert.doesNotMatch(html(YESTERDAY), /aria-disabled="true"/);
+  });
+
+  test('„wzięte o czasie” w poprzednim dniu: lek i pakiet zapisują się pod tym dniem z godziną z planu', async () => {
+    const app = boot({ storage: base() });
+    await app.click('med-take-plan', { m: 'm1', k: YESTERDAY, s: '20:00' });
+    await app.click('med-pack-take-plan', { k: YESTERDAY, p: 'p1' });
+    const log = app.stored(K.log);
+    assert.deepEqual(Object.keys(log), [YESTERDAY]);
+    assert.deepEqual(log[YESTERDAY].map(noId), [
+      { m: 'm1', s: '20:00', t: at(YESTERDAY, '20:00'), d: 1, src: 'tap' },
+      { m: 'm1', s: '08:00', t: at(YESTERDAY, '08:00'), d: 1, src: 'pack', p: 'p1' },
+      { m: 'm3', s: '08:00', t: at(YESTERDAY, '08:00'), d: 1, src: 'pack', p: 'p1' },
+    ]);
+    assert.doesNotMatch(app.call('medsTodayHtml', YESTERDAY), /-take-plan/);
   });
 
   test('lek doraźny: każde dotknięcie to osobny wpis bez godziny planowej', async () => {
