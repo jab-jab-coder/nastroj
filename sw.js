@@ -1,5 +1,5 @@
 /* Service worker: tryb offline + przypomnienia (periodic background sync) */
-const VERSION = 'nastroj-v54';
+const VERSION = 'nastroj-v55';
 const STATE_CACHE = 'nastroj-state';
 const SHELL = [
   './',

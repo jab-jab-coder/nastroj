@@ -122,6 +122,54 @@ describe('odhaczanie dawek', () => {
     assert.deepEqual(app.stored(K.log)[TODAY].map(x => [x.m, x.src]), [['m3', 'tap'], ['m1', 'pack']]);
   });
 
+  test('„wzięte o czasie” (stoper), lek: zapisuje godzinę z planu, stan „na czas”, bez drugiego wpisu', async () => {
+    const app = boot({ storage: base() });
+    await app.click('med-take-plan', { m: 'm1', k: TODAY, s: '08:00' });
+    await app.click('med-take-plan', { m: 'm1', k: TODAY, s: '08:00' });
+    const list = app.stored(K.log)[TODAY];
+    assert.deepEqual(list.map(noId), [{ m: 'm1', s: '08:00', t: at(TODAY, '08:00'), d: 1, src: 'tap' }]);
+    assert.notEqual(list[0].t, app.now());
+    assert.equal(app.run(`medState(medById('m1'), '${TODAY}', '08:00', medEntry('${TODAY}', 'm1', '08:00'))`), 'ok');
+  });
+
+  test('„wzięte o czasie”, pakiet: dopisuje brakujące leki z godziną z planu, zapisanych nie zmienia; „Cofnij” działa', async () => {
+    const app = boot({ storage: base() });
+    await app.click('med-take', { m: 'm3', k: TODAY, s: '08:00' });
+    await app.click('med-pack-take-plan', { k: TODAY, p: 'p1' });
+    const m3 = { m: 'm3', s: '08:00', t: app.now(), d: 1, src: 'tap' };
+    assert.deepEqual(app.stored(K.log)[TODAY].map(noId), [m3, { m: 'm1', s: '08:00', t: at(TODAY, '08:00'), d: 1, src: 'pack', p: 'p1' }]);
+    await app.click('med-undo');
+    assert.deepEqual(app.stored(K.log)[TODAY].map(noId), [m3]);
+  });
+
+  test('„wzięte o czasie” przed oknem dawki nic nie zapisuje; od początku okna (plan − próg) zapisuje', async () => {
+    const app = boot({ storage: base({
+      [K.meds]: [med('m1', ['20:00', '12:30']), med('m3', ['20:00'])],
+      [K.packs]: [{ id: 'p1', name: 'Wieczorne', at: '20:00', items: ['m1', 'm3'] }],
+    }) });
+    await app.click('med-take-plan', { m: 'm1', k: TODAY, s: '20:00' });
+    await app.click('med-pack-take-plan', { k: TODAY, p: 'p1' });
+    assert.equal(app.stored(K.log), null);
+    assert.equal(app.toasts.at(-1), 'Jeszcze przed czasem — plan: 20:00');
+    await app.click('med-take-plan', { m: 'm1', k: TODAY, s: '12:30' });   // jest 12:00, próg 30 min
+    assert.deepEqual(app.stored(K.log)[TODAY].map(x => [x.s, x.t]), [['12:30', at(TODAY, '12:30')]]);
+  });
+
+  test('znaczek stopera: przy leku i pakiecie dziś, znika po zapisie, nie ma go w innym dniu', async () => {
+    const app = boot({ storage: base({ [K.packs]: [{ id: 'p1', name: 'Poranne', at: '08:00', items: ['m3'] }] }) });
+    const html = k => app.call('medsTodayHtml', k);
+    const n = (k, act) => html(k).split(`data-act="${act}"`).length - 1;
+    assert.equal(n(TODAY, 'med-take-plan'), 2);        // m1 o 08:00 i 20:00
+    assert.equal(n(TODAY, 'med-pack-take-plan'), 1);
+    assert.match(html(TODAY), /aria-disabled="true"\s+aria-label="Lek m1: wzięte o czasie, 20:00"/);
+    assert.match(html(TODAY), /aria-disabled="false"\s+aria-label="Lek m1: wzięte o czasie, 08:00"/);
+    await app.click('med-take-plan', { m: 'm1', k: TODAY, s: '08:00' });
+    await app.click('med-pack-take-plan', { k: TODAY, p: 'p1' });
+    assert.equal(n(TODAY, 'med-take-plan'), 1);
+    assert.equal(n(TODAY, 'med-pack-take-plan'), 0);
+    assert.doesNotMatch(html(YESTERDAY), /-take-plan/);
+  });
+
   test('lek doraźny: każde dotknięcie to osobny wpis bez godziny planowej', async () => {
     const app = boot({ storage: base() });
     await app.click('med-adhoc', { m: 'm2', k: TODAY });

@@ -198,6 +198,17 @@ function stateLine(m, k, s, e, st) {
   return `${doseTxt(m, m.doses[0])} · ${MED_STATE[st]}`;
 }
 
+// Drugi ✓ w kształcie stopera: „wzięte o czasie” — zapisuje godzinę z planu zamiast bieżącej.
+// Tylko dziś (w innym dniu zwykły ✓ i tak zapisuje godzinę z planu) i tylko dla dawek bez wpisu.
+const MED_WATCH_SVG = `<svg viewBox="0 0 32 36" aria-hidden="true" focusable="false"><path d="M12.5 2.5h7M16 2.5v5M25.5 8.5l2.5 2.5"/><circle cx="16" cy="21" r="13"/><path class="tick" d="M10 21.5l4.3 4.3L22.3 17"/></svg>`;
+// Przed oknem „na czas” (plan − próg) nie ma jeszcze czego potwierdzać: nie zapisujemy dawki z przyszłości.
+const medPlanReady = (k, s, onTime, now = Date.now()) => now >= timeTs(k, s) - onTime * 60000;
+function planBtnHtml(act, name, k, s, onTime, data) {
+  if (k !== todayKey()) return '';
+  return `<button class="mcheck mwatch" data-act="${act}" data-k="${k}" ${data} aria-disabled="${!medPlanReady(k, s, onTime)}"
+              aria-label="${esc(name)}: wzięte o czasie, ${s}" title="Wzięte o czasie (${s})">${MED_WATCH_SVG}</button>`;
+}
+
 function medRowHtml(m, k, s, sub = false) {
   const e = medEntry(k, m.id, s);
   const st = medState(m, k, s, e);
@@ -208,10 +219,14 @@ function medRowHtml(m, k, s, sub = false) {
       <button class="mname" data-act="med-entry" data-m="${m.id}" data-k="${k}" data-s="${s}">
         <b><i class="mdot" aria-hidden="true"></i>${esc(m.name)}</b><small>${esc(stateLine(m, k, s, e, st))}</small>
       </button>
+      ${done ? '' : planBtnHtml('med-take-plan', m.name, k, s, m.onTime, `data-m="${m.id}" data-s="${s}"`)}
       <button class="mcheck${done ? (e.skip ? ' skipped' : ' done') : ''}" data-act="med-take" data-m="${m.id}" data-k="${k}" data-s="${s}"
               aria-label="${done ? `${esc(m.name)}: zapisano, edytuj` : `${esc(m.name)}: wzięte`}">${e?.skip ? '–' : '✓'}</button>
     </div>`;
 }
+
+// Pakiet: najwęższy próg „na czas” spośród leków, które czekają na zapis
+const packOnTime = members => Math.min(...members.filter(x => !x.e).map(x => x.m.onTime));
 
 function packRowHtml(u, k) {
   const infos = u.members.map(x => doseInfo(x.m, k, x.s));
@@ -228,6 +243,7 @@ function packRowHtml(u, k) {
       <button class="mname" data-act="med-pack-open" data-p="${u.p.id}" data-k="${k}" aria-expanded="${open}">
         <b>${esc(u.p.name)} <span class="mchev" aria-hidden="true">${open ? '⌃' : '⌄'}</span></b><small>${esc(sub)}</small>
       </button>
+      ${taken === infos.length ? '' : planBtnHtml('med-pack-take-plan', u.p.name, k, u.s, packOnTime(infos), `data-p="${u.p.id}"`)}
       <button class="mcheck${taken === infos.length ? ' done' : ''}" data-act="med-pack-take" data-p="${u.p.id}" data-k="${k}"
               aria-label="${esc(u.p.name)}: ${taken === infos.length ? 'zapisano' : 'wszystkie wzięte'}">✓</button>
     </div>
@@ -850,24 +866,28 @@ function medsClick(act, el) {
     case 'med-manage': show('leki'); return true;
     case 'med-back': show('settings'); return true;
 
-    case 'med-take': {
+    case 'med-take': case 'med-take-plan': {
       const m = medById(d.m);
       if (!m) return true;
       if (medEntry(d.k, m.id, d.s)) { openEntrySheet(m.id, d.k, d.s); return true; }   // nigdy drugi zapis
       const isToday = d.k === todayKey();
-      const id = medPut(d.k, { m: m.id, s: d.s, t: isToday ? Date.now() : timeTs(d.k, d.s), d: m.doses[0], src: 'tap' });
-      setUndo([[d.k, id]], `${m.name}: ${isToday ? `wzięte ${hhmm(Date.now())}` : `zapisano z godziną ${d.s}`}`);
+      const onPlan = act === 'med-take-plan';
+      if (onPlan && !medPlanReady(d.k, d.s, m.onTime)) { toast(`Jeszcze przed czasem — plan: ${d.s}`); return true; }
+      const id = medPut(d.k, { m: m.id, s: d.s, t: isToday && !onPlan ? Date.now() : timeTs(d.k, d.s), d: m.doses[0], src: 'tap' });
+      setUndo([[d.k, id]], `${m.name}: ${onPlan ? `wzięte o czasie, ${d.s}` : isToday ? `wzięte ${hhmm(Date.now())}` : `zapisano z godziną ${d.s}`}`);
       rerender(); return true;
     }
-    case 'med-pack-take': {
+    case 'med-pack-take': case 'med-pack-take-plan': {
       const k = d.k, isToday = k === todayKey();
       const u = medUnits(k).find(x => x.type === 'pack' && x.p.id === d.p);
       if (!u) return true;
       const todo = u.members.filter(x => !medEntry(k, x.m.id, x.s));
       if (!todo.length) { mui.open[`${k}|${u.p.id}`] = true; toast('Pakiet już zapisany — możesz poprawić pojedyncze leki'); rerender(); return true; }
-      const t = isToday ? Date.now() : timeTs(k, u.s);
+      const onPlan = act === 'med-pack-take-plan';
+      if (onPlan && !medPlanReady(k, u.s, packOnTime(todo))) { toast(`Jeszcze przed czasem — plan: ${u.s}`); return true; }
+      const t = isToday && !onPlan ? Date.now() : timeTs(k, u.s);
       const ids = todo.map(x => [k, medPut(k, { m: x.m.id, s: x.s, t, d: x.m.doses[0], src: 'pack', p: u.p.id })]);
-      setUndo(ids, `${u.p.name}: ${todo.length === 1 ? '1 lek' : `${todo.length} leki`} · ${hhmm(t)}`);
+      setUndo(ids, `${u.p.name}: ${todo.length === 1 ? '1 lek' : `${todo.length} leki`} · ${onPlan ? 'o czasie, ' : ''}${hhmm(t)}`);
       rerender(); return true;
     }
     case 'med-pack-open': {

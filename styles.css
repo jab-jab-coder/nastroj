@@ -859,6 +859,20 @@ body.sw-on .fab, body.sw-on #compliment { display: none !important; }
 .mpack-items .mrow { padding: 4px 0; }
 .mpack-items .mrow + .mrow { border-top: 0; }
 .mpack-items .mcheck { width: 40px; height: 40px; font-size: 17px; }
+/* ✓ w kształcie stopera: „wzięte o czasie” */
+.mcheck.mwatch { border: 0; background: none; padding: 0; display: grid; place-items: center; }
+.mwatch svg { height: 100%; width: auto; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.mwatch circle { fill: var(--card); }
+.mwatch .tick { stroke-width: 3.4; }
+.mwatch[aria-disabled="true"] { opacity: .35; }
+/* dwa znaczki obok siebie: pełna nazwa leku ważniejsza niż jedna linia */
+.mrow:has(.mwatch) .mname b { white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 400px) {
+  .mrow:has(.mwatch) { gap: 5px; }
+  .mrow:has(.mwatch) .mwatch { width: 40px; }
+  .mrow:has(.mwatch) .mdot { margin-right: 5px; }
+  .mpack-items { margin-left: 14px; }
+}
 .madhoc { border-top: 1px solid var(--line); margin-top: 4px; }
 .madhoc .sub { margin-top: 10px; }
 .mchip { border-color: var(--mc, var(--line)); }
