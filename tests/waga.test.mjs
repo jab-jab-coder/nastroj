@@ -78,7 +78,43 @@ describe('waga: ustawienia i widoki', () => {
     await app.change({ id: 'w-on', checked: true });
     await app.change({ id: 'w-last', checked: false });
     await app.change({ id: 'w-share', checked: true });
-    assert.deepEqual(app.stored(SET).weight, { on: true, last: false, share: true });
+    assert.deepEqual(app.stored(SET).weight, { on: true, last: false, share: true, pos: 'bottom' });
+  });
+
+  test('miejsce karty: domyślnie na dole, wybór „na górze” zapisuje się i przeżywa restart', async () => {
+    const app = start();
+    assert.equal(app.call('weightTodayAt', TODAY, 'top'), '');
+    assert.match(app.call('weightTodayAt', TODAY, 'bottom'), /Waga/);
+    await app.click('w-pos', { v: 'top' });
+    assert.equal(app.stored(SET).weight.pos, 'top');
+    const again = app.reload();
+    assert.match(again.call('weightTodayAt', TODAY, 'top'), /Waga/);
+    assert.equal(again.call('weightTodayAt', TODAY, 'bottom'), '');
+  });
+
+  test('podpowiedzi: ±0,2 kg od wcześniejszego pomiaru; bez pomiaru ich nie ma', async () => {
+    const hints = async (log) => {
+      const app = start(log), sheet = { innerHTML: '' };
+      app.dom({ '#sheet': sheet });
+      app.run("openSheet = html => { globalThis.__sheet = html; }");
+      await app.click('w-open', { k: TODAY });
+      return [...app.run('__sheet').matchAll(/data-for="w-val" data-v="([^"]+)"/g)].map(m => m[1]);
+    };
+    assert.deepEqual(await hints(), []);
+    assert.deepEqual(await hints({ [YESTERDAY]: entry(70.5) }), ['70,3', '70,7']);
+    assert.deepEqual(await hints({ [YESTERDAY]: entry(70.5), [TODAY]: entry(75, 'w2') }), ['70,3', '70,7']);
+  });
+
+  test('dotknięcie podpowiedzi wypełnia pole, ale jeszcze nie zapisuje', async () => {
+    const app = start({ [YESTERDAY]: entry(70.5) });
+    await app.click('w-open', { k: TODAY });
+    app.dom({ '#w-val': '', '#w-time': '00:10' });
+    await app.click('w-fill', { for: 'w-val', v: '70,3' });
+    await app.click('w-fill', { for: 'w-time', v: '07:00' });
+    assert.equal(app.stored(KEY)[TODAY], undefined);
+    await app.click('w-save');
+    assert.equal(app.stored(KEY)[TODAY][0].v, 70.3);
+    assert.equal(app.stored(KEY)[TODAY][0].t, new Date(`${TODAY}T07:00:00`).getTime());
   });
 
   test('ukryty wynik nie pojawia się na Dziś', () => {

@@ -271,6 +271,7 @@ function renderToday() {
         <div class="eyebrow">${isToday ? 'Dziś' : esc(fmt(ui.day, { weekday: 'long' }))}</div>
         <h1>${esc(fmt(ui.day, { day: 'numeric', month: 'long' }))}</h1>`)}
     ${energyOn() ? saldoChipHtml(key) : ''}
+    ${weightTodayAt(key, 'top')}
     <div class="tl" role="group" aria-label="Oś doby od ${clockMin(dayStartMin())} do ${clockMin(dayStartMin())}">
       ${SLOTS.map((s, i) => `<div class="tl-row">
         ${dayRailSeg(s, i, key, isToday)}
@@ -279,7 +280,7 @@ function renderToday() {
           : slotCard(s, key, s.id === cur, s.id !== cur)}${medsOn() ? medsTodayHtml(key, s.id) : ''}</div>
       </div>`).join('')}
     </div>
-    ${weightOn() ? weightTodayHtml(key) : ''}
+    ${weightTodayAt(key, 'bottom')}
   `;
 }
 
