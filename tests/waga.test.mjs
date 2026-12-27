@@ -92,7 +92,7 @@ describe('waga: ustawienia i widoki', () => {
     assert.equal(again.call('weightTodayAt', TODAY, 'bottom'), '');
   });
 
-  test('podpowiedzi: ±0,2 kg od wcześniejszego pomiaru; bez pomiaru ich nie ma', async () => {
+  test('podpowiedzi: wartości −0,2 / +0,2 / bez zmian względem wcześniejszego pomiaru; bez pomiaru ich nie ma', async () => {
     const hints = async (log) => {
       const app = start(log), sheet = { innerHTML: '' };
       app.dom({ '#sheet': sheet });
@@ -101,8 +101,8 @@ describe('waga: ustawienia i widoki', () => {
       return [...app.run('__sheet').matchAll(/data-for="w-val" data-v="([^"]+)"/g)].map(m => m[1]);
     };
     assert.deepEqual(await hints(), []);
-    assert.deepEqual(await hints({ [YESTERDAY]: entry(70.5) }), ['70,3', '70,7']);
-    assert.deepEqual(await hints({ [YESTERDAY]: entry(70.5), [TODAY]: entry(75, 'w2') }), ['70,3', '70,7']);
+    assert.deepEqual(await hints({ [YESTERDAY]: entry(70.5) }), ['70,3', '70,7', '70,5']);
+    assert.deepEqual(await hints({ [YESTERDAY]: entry(70.5), [TODAY]: entry(75, 'w2') }), ['70,3', '70,7', '70,5']);
   });
 
   test('dotknięcie podpowiedzi wypełnia pole, ale jeszcze nie zapisuje', async () => {

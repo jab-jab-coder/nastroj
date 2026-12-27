@@ -20,7 +20,7 @@ const WEIGHT_MIN = 20, WEIGHT_MAX = 400;   // tylko ochrona przed literówką
 const WEIGHT_SPAN = 4;                     // najmniejszy zakres osi (kg), żeby zwykłe wahania nie wyglądały na skoki
 const WEIGHT_COLOR = '#7b5cd6';
 const WEIGHT_DEFAULTS = { on: false, last: true, share: false, pos: 'bottom' };
-const WEIGHT_STEP = 0.2;                   // podpowiedzi w arkuszu: ostatni pomiar ± tyle kg
+const WEIGHT_STEP = 0.2;                   // podpowiedzi w arkuszu: ostatni pomiar − / + tyle kg i bez zmian
 const WEIGHT_TIMES = ['07:00', '11:00'];   // podpowiedzi godziny
 
 let measurelog = {};
@@ -83,14 +83,14 @@ function openWeightSheet(k) {
   wui.k = k;
   const e = weightAt(k), last = weightLast(k);
   const prev = weightLast(dkey(addDays(parseKey(k), -1)));   // podpowiedzi liczone od pomiaru sprzed tego dnia
-  const hints = prev ? [-WEIGHT_STEP, WEIGHT_STEP].map(d => [d, prev.v + d]).filter(([, v]) => weightValid(v)) : [];
+  const hints = prev ? [-WEIGHT_STEP, WEIGHT_STEP, 0].map(d => prev.v + d).filter(weightValid) : [];
   const time = hhmm(e ? e.t : k === todayKey() ? Date.now() : parseKey(k).setHours(8, 0, 0, 0));
   openSheet(`
     <div class="sheet-head"><h2>⚖️ Waga</h2><button class="x" data-act="sheet-close" aria-label="Zamknij">×</button></div>
     <p class="note" style="margin-top:0">${esc(fmt(parseKey(k), { weekday: 'long', day: 'numeric', month: 'long' }))}</p>
     <div class="card">
       <div class="numrow w-val"><label for="w-val">Waga (kg)</label>
-        <span class="w-hints">${hints.map(([d, v]) => `<button type="button" class="chip" data-act="w-fill" data-for="w-val" data-v="${kg(v)}" aria-label="Ostatni pomiar ${d < 0 ? 'minus' : 'plus'} ${kg(WEIGHT_STEP)} kg">${d < 0 ? '−' : '+'}${kg(WEIGHT_STEP)}</button>`).join('')}</span>
+        <span class="w-hints">${hints.map(v => `<button type="button" class="chip" data-act="w-fill" data-for="w-val" data-v="${kg(v)}" aria-label="Wpisz ${kg(v)} kg">${kg(v)}</button>`).join('')}</span>
         <input type="text" inputmode="decimal" id="w-val" autocomplete="off" value="${e ? kg(e.v) : ''}" placeholder="${last && settings.weight.last ? kg(last.v) : 'np. 70,5'}"></div>
       <div class="numrow w-time"><label for="w-time">Godzina</label>
         <span class="w-hints">${WEIGHT_TIMES.map(t => `<button type="button" class="chip" data-act="w-fill" data-for="w-time" data-v="${t}">${t.replace(/^0/, '')}</button>`).join('')}</span>
@@ -182,7 +182,7 @@ function weightSettingsHtml() {
         <div class="seg sm" role="radiogroup" aria-label="Miejsce karty Waga na Dziś">
           ${[['top', 'Na górze'], ['bottom', 'Na dole']].map(([v, t]) => { const on = (w.pos === 'top' ? 'top' : 'bottom') === v; return `<button class="chip ${on ? 'on' : ''}" data-act="w-pos" data-v="${v}" role="radio" aria-checked="${on}">${t}</button>`; }).join('')}
         </div>
-      </div>` + row('w-last', w.last, 'Pokazuj wynik na Dziś', 'Po wyłączeniu liczbę widać tylko na wykresie i przy poprawianiu wpisu')
+      </div>` + row('w-last', w.last, 'Pokazuj wynik na Dziś', 'Po wyłączeniu liczbę widać tylko na wykresie i w okienku wpisu')
         + row('w-share', w.share, 'Waga w wyciągu', 'Domyślnie wyłączone — to dane wrażliwe') : ''}
     </div>`;
 }

@@ -1083,6 +1083,6 @@ body.animals-on #app { padding: calc(env(safe-area-inset-top) + 8px) 16px 0; }
 .numrow.w-val, .numrow.w-time { display: grid; grid-template-columns: 1fr auto; }
 .numrow.w-val input, .numrow.w-time input { grid-column: 1 / -1; width: 100%; min-width: 0; }
 .numrow.w-val input { font-size: 22px; }
-.w-hints { display: flex; gap: 8px; }
-.w-hints .chip { min-height: 40px; white-space: nowrap; }
+.w-hints { display: flex; gap: 6px; }
+.w-hints .chip { min-height: 40px; padding-inline: 11px; white-space: nowrap; }
 .numrow.w-time { margin-top: 18px; }
