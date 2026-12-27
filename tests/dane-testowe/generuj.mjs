@@ -242,6 +242,21 @@ for (const d of days) {
   }
 }
 
+// --- waga: rano, w ok. 2/3 dni ---
+// Osobne ziarno, żeby dopisanie wagi nie zmieniło pozostałych (powtarzalnych) danych.
+const measurelog = {};
+let wSeed = 7012026, wN = 0;
+const wRnd = () => { wSeed = (wSeed * 1664525 + 1013904223) >>> 0; return wSeed / 2 ** 32; };
+for (const d of days) {
+  const k = key(d), i = idx(k), wk = d.getDay() === 0 || d.getDay() === 6;
+  const [skip, shiftMin, noise] = [wRnd(), wRnd(), wRnd()];
+  if (skip < (k >= K('10-10') && k <= K('10-14') ? 1 : 0.33)) continue;     // przeprowadzka: waga w kartonie
+  const t = at(k, wk ? '09:30' : '07:10', shiftMin * 40);
+  if (t > NOW) continue;
+  const v = Math.round((78.4 + Math.sin(i / 9) * 0.7 + (noise - 0.5) * 0.8) * 10) / 10;
+  measurelog[k] = [{ id: `w-${++wN}`, p: 'waga', t, v }];
+}
+
 // --- badania ---
 const FREQ = [100, 75, 50, 25, 0];
 const surveys = [];
@@ -274,11 +289,12 @@ const settings = {
   notify: false, carry: 0.5, cbiModule: true, autModule: true, lowSensory: false, oddechSound: true,
   defaults: { mode: 'last', v: 5, e: 5 }, onboarded: true,
   meds: { chart: 'meds', share: false },
+  weight: { on: true, last: true, share: false, pos: 'bottom' },
 };
 
 const data = {
   app: 'nastroj', version: 2, exportedAt: new Date(NOW).toISOString(),
-  settings, entries, activities, energy, plans, surveys, strategies, records, meds, medpacks, medlog,
+  settings, entries, activities, energy, plans, surveys, strategies, records, meds, medpacks, medlog, measurelog,
 };
 writeFileSync(join(OUT, 'dane-testowe.json'), JSON.stringify(data, null, 2));
 
@@ -288,6 +304,7 @@ const KEYS = {
   energy: 'nastroj.energy.v1', plans: 'nastroj.plan.v1', surveys: 'nastroj.surveys.v1',
   strategies: 'nastroj.strategies.v1', records: 'nastroj.records.v1', meds: 'nastroj.meds.v1',
   medpacks: 'nastroj.medpacks.v1', medlog: 'nastroj.medlog.v1',
+  measurelog: 'nastroj.measurelog.v1',
 };
 const html = `<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dane testowe Bartka</title>
@@ -321,4 +338,4 @@ document.getElementById('go').onclick=async()=>{
 writeFileSync(join(OUT, 'dane-testowe.html'), html);
 
 const cnt = (o) => Object.values(o).reduce((a, x) => a + (Array.isArray(x) ? x.length : Object.keys(x).length), 0);
-console.log(`${OUT}: ${key(START)} – ${key(TODAY)} · dni ocen: ${Object.keys(entries).length}, oceny: ${cnt(entries)}, operacje energii: ${cnt(energy)}, wpisy leków: ${cnt(medlog)}, badania: ${surveys.length}`);
+console.log(`${OUT}: ${key(START)} – ${key(TODAY)} · dni ocen: ${Object.keys(entries).length}, oceny: ${cnt(entries)}, operacje energii: ${cnt(energy)}, wpisy leków: ${cnt(medlog)}, pomiary wagi: ${cnt(measurelog)}, badania: ${surveys.length}`);

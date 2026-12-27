@@ -85,7 +85,7 @@ gałąź → commit (testy przed każdym commitem) → push (GitHub Actions „T
 | `pobierz.html` | strona instalacji dla znajomych |
 | `icons/` | ikony, mordki zwierząt, QR |
 | `tests/`, `.github/workflows/testy.yml` | testy i CI |
-| `tests/dane-testowe/generuj.mjs` | generator przykładowych danych do ręcznego testu UI (nie test; wynik w `.gitignore`) |
+| `tests/dane-testowe/generuj.mjs` | generator przykładowych danych do ręcznego testu UI (wynik w `.gitignore`; pilnuje go `tests/dane-testowe.test.mjs`) |
 
 - **Kolejność skryptów** (wszystkie `defer`, wspólny zakres globalny):
   `komplementy.js → energy.js → leki.js → waga.js → dzik.js → animals-together.js → tama.js → samouczek.js → app.js`.
