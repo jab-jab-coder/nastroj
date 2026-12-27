@@ -989,6 +989,7 @@ function renderStatement() {
       ${m.rank.drains.length ? `<h3>Najczęstsze wypłaty</h3><ol class="rank">${m.rank.drains.map(x => `<li><span>${esc(x.name)}</span><small>${x.count}× · razem −${x.total}</small></li>`).join('')}</ol>` : ''}
       ${m.rank.deposits.length ? `<h3>Najczęstsze wpłaty</h3><ol class="rank">${m.rank.deposits.map(x => `<li><span>${esc(x.name)}</span><small>${x.count}× · razem +${x.total}</small></li>`).join('')}</ol>` : ''}
       ${medsStatementHtml(m.rows.map(r => r.k))}
+      ${weightStatementHtml(first)}
       <h3>Dzień po dniu</h3>
       <table class="tbl">
         <thead><tr><th>Dzień</th><th>Nastrój</th><th>Energia</th><th>+</th><th>−</th><th>Saldo</th>${withMeds ? '<th>Leki</th>' : ''}</tr></thead>
@@ -1009,13 +1010,16 @@ function statementCsv() {
   const sv = {};
   for (const s of surveys) { const k = dkey(new Date(s.t)); (sv[k] ||= {})[s.type] = s.score; }
   const withMeds = settings.meds?.share && meds.length > 0;   // leki tylko po zaznaczeniu
+  const withWeight = weightShared();
   const lines = [['data', 'nastroj_sr', 'energia_sr', 'wplaty', 'wyplaty', 'saldo', 'cbi', 'samoocena_wyp_aut',
-    ...(withMeds ? ['leki_wziete', 'leki_zaplanowane', 'leki_na_czas', 'leki_pominiete'] : [])].join(';')];
+    ...(withMeds ? ['leki_wziete', 'leki_zaplanowane', 'leki_na_czas', 'leki_pominiete'] : []),
+    ...(withWeight ? ['waga_kg'] : [])].join(';')];
   for (const r of m.rows) {
     const n = v => (v == null ? '' : round1(v));
     const ms = withMeds ? medStats([r.k]) : null;
     lines.push([r.k, n(r.mood), n(r.energy), r.dep, r.wd, r.bal ?? '', sv[r.k]?.cbi ?? '', sv[r.k]?.aut ?? '',
-      ...(withMeds ? (ms.due || ms.skip ? [ms.taken, ms.due, ms.ok, ms.skip] : ['', '', '', '']) : [])].join(';'));
+      ...(withMeds ? (ms.due || ms.skip ? [ms.taken, ms.due, ms.ok, ms.skip] : ['', '', '', '']) : []),
+      ...(withWeight ? [weightAt(r.k) ? kg(weightAt(r.k).v) : ''] : [])].join(';'));
   }
   download(`nastroj-wyciag-${dkey(first).slice(0, 7)}.csv`, '﻿' + lines.join('\r\n'), 'text/csv');
 }
@@ -1286,7 +1290,7 @@ function energyCounts() {
 
 /* ---------- eksport / import (wersja 2) ---------- */
 function energyExport() {
-  return { activities: acts, energy: elog, plans, surveys, strategies, records, ...medsExport() };   // + leki (leki.js)
+  return { activities: acts, energy: elog, plans, surveys, strategies, records, ...medsExport(), ...weightExport() };   // + leki (leki.js), waga (waga.js)
 }
 
 function energyImport(data) {
@@ -1355,6 +1359,7 @@ function energyImport(data) {
     saveRecs();
   }
   Object.assign(n, medsImport(data));   // leki (leki.js); pliki bez tych pól nic nie zmieniają
+  Object.assign(n, weightImport(data));   // waga (waga.js)
   return n;
 }
 function saveRecs() { store(KEY_RECS, records); }
@@ -1369,6 +1374,7 @@ function energyWipe() {
   acts = []; elog = {}; plans = {}; surveys = []; strategies = []; records = [];
   for (const k of [KEY_ACTS, KEY_ELOG, KEY_PLAN, KEY_SURV, KEY_STRAT, KEY_RECS]) { try { localStorage.removeItem(k); } catch { /* ignore */ } }
   medsWipe();
+  weightWipe();
 }
 
 /* ---------- dzisiejsze czynności (dla losowania komplementów) ---------- */

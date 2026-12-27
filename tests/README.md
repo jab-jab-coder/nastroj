@@ -43,6 +43,7 @@ Opcjonalnie: Settings → Branches → reguła dla `main` → *Require status ch
 | `core.test.mjs` | 77 | `load`/`store` (uszkodzony JSON, pełna pamięć, zablokowany storage), scalanie ustawień z domyślnymi, oceny nastroju i energii (sam nastrój, sama energia, oba), „Zapisz” ze szkicem, usuwanie, godziny i okna pór, początek doby („Rano od”), pasek doby (przeciąganie, cofanie zmian), tryb niskiej stymulacji, dźwięk, zwijanie sekcji, powiadomienia, komplementy, znaczniki przypomnień, stan dla service workera, stoper, samouczek, „Usuń wszystkie dane” |
 | `energy.test.mjs` | 47 | migracja i `backup.pre-v2`, dopasowanie `tpl`, założenie konta, czynności (dodaj, edytuj, zmiana typu, przypnij, archiwum, szybkie dodanie), dziennik wpłat i wypłat, plan na jutro, ankiety CBI i wypalenia autystycznego, strategie, rekordy stopera, ustawienia energii |
 | `leki.test.mjs` | 43 | `medPut`/`medDel`, odhaczanie pojedyncze, pakietem i doraźne, „wzięte o czasie” (stoper), „Cofnij”, ręczny wpis, pominięcie, dawka po północy, formularz leku z walidacją, wersjonowanie planu (od dziś, od jutra, cała historia), zakończenie, wznowienie, usunięcie z kaskadą, pakiety, ustawienia leków |
+| `waga.test.mjs` | 15 | zapis, poprawka i usunięcie pomiaru, walidacja, pełna pamięć, ustawienia, ukrywanie wyniku, zakres osi, wyciąg i CSV, import |
 | `export-import.test.mjs` | 23 | kompletność eksportu v2, import plików v1 i v2, round-trip (eksport → usunięcie → import = te same dane), brak duplikatów przy ponownym imporcie, walidacja każdej sekcji pliku, odrzucanie złych plików |
 | `czestosc.test.mjs` | 8 | kolejność w karcie Energia: skróty i ranking wg liczby dotknięć z 30 dni (kilka dziennie liczy się osobno, wartość bez znaczenia), granice okien, remisy, limit 5 pozycji |
 | `contract.test.mjs` | 8 | strażnik zasad danych (opis niżej) |
@@ -132,6 +133,7 @@ tests/
 ├── core.test.mjs           rdzeń: oceny, ustawienia, przypomnienia, samouczek
 ├── energy.test.mjs         moduł Energia
 ├── leki.test.mjs           moduł Leki
+├── waga.test.mjs           moduł Waga
 ├── export-import.test.mjs  kopia JSON
 ├── contract.test.mjs       strażnik zasad danych
 └── fixtures/

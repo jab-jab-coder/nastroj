@@ -8,6 +8,7 @@ const SHELL = [
   './komplementy.js',
   './energy.js',
   './leki.js',
+  './waga.js',
   './dzik.js',
   './animals-together.js',
   './tama.js',

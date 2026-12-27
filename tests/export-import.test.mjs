@@ -48,7 +48,7 @@ describe('import', () => {
     const app = boot();
     await app.importJson(v2);
     for (const f of DATA_FIELDS) assert.deepEqual(app.stored(EXPORT_FIELDS[f]), v2[f], f);
-    assert.match(app.toasts.at(-1), /^Zaimportowano: 3 ocen, 3 operacji energii, 4 czynności, 2 badań, 2 rekordów stopera, leki: 3 \(wpisy: 4\)$/);
+    assert.match(app.toasts.at(-1), /^Zaimportowano: 3 ocen, 3 operacji energii, 4 czynności, 2 badań, 2 rekordów stopera, leki: 3 \(wpisy: 4\), pomiary wagi: 1$/);
   });
 
   test('round-trip: eksport → usunięcie danych → import przywraca te same dane', async () => {
