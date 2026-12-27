@@ -396,6 +396,7 @@ describe('usunięcie wszystkich danych', () => {
     'nastroj.records.v1': [{ s: 10, t: 1 }],
     'nastroj.meds.v1': [{ id: 'm1', name: 'Lek', unit: '', doses: [1], color: '#e75a8d', onTime: 30, late: 120, note: '', from: TODAY, sched: [{ from: TODAY, times: [] }] }],
     'nastroj.medpacks.v1': [], 'nastroj.medlog.v1': {},
+    'nastroj.measurelog.v1': { [TODAY]: [{ id: 'w1', p: 'waga', t: 1, v: 70 }] },
     [K.schema]: '2',
   });
 
@@ -403,7 +404,7 @@ describe('usunięcie wszystkich danych', () => {
     const app = boot({ storage: full() });
     await app.click('wipe');
     assert.deepEqual(app.stored(K.entries), {});
-    for (const k of ['activities', 'energy', 'plan', 'surveys', 'strategies', 'records', 'meds', 'medpacks', 'medlog']) {
+    for (const k of ['activities', 'energy', 'plan', 'surveys', 'strategies', 'records', 'meds', 'medpacks', 'medlog', 'measurelog']) {
       assert.equal(app.raw(`nastroj.${k}.v1`), null, k);
     }
     assert.equal(app.stored(K.settings).carry, 0.75);

@@ -1076,3 +1076,13 @@ body.animals-on #app { padding: calc(env(safe-area-inset-top) + 8px) 16px 0; }
 .pd-bar { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .pd-h { cursor: ew-resize; outline: none; }
 .pd-h:focus-visible > * { stroke: var(--rose-deep); stroke-width: 3; }
+
+/* ---------- Waga ---------- */
+.card.weight { display: flex; align-items: center; gap: 10px; padding-block: 12px; }
+.weight-chart h3 small { color: var(--ink-soft); font-weight: 600; }
+.numrow.w-val, .numrow.w-time { display: grid; grid-template-columns: 1fr auto; }
+.numrow.w-val input, .numrow.w-time input { grid-column: 1 / -1; width: 100%; min-width: 0; }
+.numrow.w-val input { font-size: 22px; }
+.w-hints { display: flex; gap: 6px; }
+.w-hints .chip { min-height: 40px; padding-inline: 11px; white-space: nowrap; }
+.numrow.w-time { margin-top: 18px; }

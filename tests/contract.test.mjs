@@ -31,6 +31,7 @@ const FIELDS = {
   medVersion: ['from', 'times', 'days', 'off'],
   pack: ['id', 'name', 'at', 'items'],
   medlog: ['id', 'm', 's', 't', 'd', 'skip', 'src', 'p'],
+  measure: ['id', 'p', 't', 'v'],
 };
 
 function keysInSource() {
@@ -59,6 +60,7 @@ function checkShapes(s, label) {
   for (const m of s.meds || []) { checkFields('med', m, `${label} meds`); for (const v of m.sched) checkFields('medVersion', v, `${label} meds.sched`); }
   for (const p of s.medpacks || []) checkFields('pack', p, `${label} medpacks`);
   for (const list of Object.values(s.medlog || {})) for (const x of list) checkFields('medlog', x, `${label} medlog`);
+  for (const list of Object.values(s.measurelog || {})) for (const x of list) checkFields('measure', x, `${label} measurelog`);
 }
 
 describe('klucze localStorage', () => {
@@ -143,6 +145,10 @@ describe('pola zapisywanych obiektów', () => {
     await app.click('med-take', { m: mid, k: YESTERDAY, s: '08:00' });
     await app.click('med-end-on', { m: mid, k: TODAY });
     await app.click('med-resume', { m: mid });
+    // waga
+    await app.click('w-open', { k: TODAY });
+    app.dom({ '#w-val': '70,5', '#w-time': '08:00' });
+    await app.click('w-save');
 
     await app.click('export');
     const file = JSON.parse(app.downloads.at(-1).content);

@@ -13,10 +13,10 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const APP = ['app.js', 'energy.js', 'leki.js', 'samouczek.js', 'komplementy.js', 'dzik.js', 'animals-together.js', 'tama.js'];
+const APP = ['app.js', 'energy.js', 'leki.js', 'waga.js', 'samouczek.js', 'komplementy.js', 'dzik.js', 'animals-together.js', 'tama.js'];
 
 // Wywołania, które dotykają storage'u: helpery aplikacji i bezpośredni dostęp do localStorage
-const STORAGE_CALL = /\b(?:store|load|save[A-Z]\w*|saveRecs|energyWipe|medsWipe)\s*\(|localStorage\s*\.\s*(?:getItem|setItem|removeItem)/;
+const STORAGE_CALL = /\b(?:store|load|save[A-Z]\w*|saveRecs|energyWipe|medsWipe|weightWipe)\s*\(|localStorage\s*\.\s*(?:getItem|setItem|removeItem)/;
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nastroj-cov-'));
 const run = spawnSync(process.execPath, ['--test'], {

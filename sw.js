@@ -1,5 +1,5 @@
 /* Service worker: tryb offline + przypomnienia (periodic background sync) */
-const VERSION = 'nastroj-v56';
+const VERSION = 'nastroj-v57';
 const STATE_CACHE = 'nastroj-state';
 const SHELL = [
   './',
@@ -8,6 +8,7 @@ const SHELL = [
   './komplementy.js',
   './energy.js',
   './leki.js',
+  './waga.js',
   './dzik.js',
   './animals-together.js',
   './tama.js',

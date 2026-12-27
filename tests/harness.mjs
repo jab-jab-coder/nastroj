@@ -13,7 +13,7 @@ process.env.TZ = 'Europe/Warsaw';   // daty dni (YYYY-MM-DD) liczone są w czasi
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 // Kolejność jak w index.html (wspólny zakres globalny)
-export const APP_FILES = ['komplementy.js', 'energy.js', 'leki.js', 'dzik.js', 'animals-together.js', 'tama.js', 'samouczek.js', 'app.js'];
+export const APP_FILES = ['komplementy.js', 'energy.js', 'leki.js', 'waga.js', 'dzik.js', 'animals-together.js', 'tama.js', 'samouczek.js', 'app.js'];
 
 // Skrypty kompilowane raz na proces (szybciej, a raport pokrycia łączy przebiegi)
 const SCRIPTS = APP_FILES.map(f => {
@@ -323,6 +323,7 @@ export const EXPORT_FIELDS = {
   meds: 'nastroj.meds.v1',
   medpacks: 'nastroj.medpacks.v1',
   medlog: 'nastroj.medlog.v1',
+  measurelog: 'nastroj.measurelog.v1',
 };
 
 /** zawartość localStorage telefonu, na którym zrobiono daną kopię JSON */

@@ -43,6 +43,8 @@ Opcjonalnie: Settings → Branches → reguła dla `main` → *Require status ch
 | `core.test.mjs` | 77 | `load`/`store` (uszkodzony JSON, pełna pamięć, zablokowany storage), scalanie ustawień z domyślnymi, oceny nastroju i energii (sam nastrój, sama energia, oba), „Zapisz” ze szkicem, usuwanie, godziny i okna pór, początek doby („Rano od”), pasek doby (przeciąganie, cofanie zmian), tryb niskiej stymulacji, dźwięk, zwijanie sekcji, powiadomienia, komplementy, znaczniki przypomnień, stan dla service workera, stoper, samouczek, „Usuń wszystkie dane” |
 | `energy.test.mjs` | 47 | migracja i `backup.pre-v2`, dopasowanie `tpl`, założenie konta, czynności (dodaj, edytuj, zmiana typu, przypnij, archiwum, szybkie dodanie), dziennik wpłat i wypłat, plan na jutro, ankiety CBI i wypalenia autystycznego, strategie, rekordy stopera, ustawienia energii |
 | `leki.test.mjs` | 43 | `medPut`/`medDel`, odhaczanie pojedyncze, pakietem i doraźne, „wzięte o czasie” (stoper), „Cofnij”, ręczny wpis, pominięcie, dawka po północy, formularz leku z walidacją, wersjonowanie planu (od dziś, od jutra, cała historia), zakończenie, wznowienie, usunięcie z kaskadą, pakiety, ustawienia leków |
+| `waga.test.mjs` | 34 | zapis, poprawka i usunięcie pomiaru, walidacja i zakres, przesunięty początek doby, pełna pamięć, podpowiedzi w okienku, miejsce karty, ukrywanie wyniku, Dziś/Tydzień/Miesiąc/Ustawienia, wyciąg i CSV, eksport i import |
+| `dane-testowe.test.mjs` | 5 | generator przykładowego użytkownika: każda sekcja wypełniona, pomiary wagi, import w całości, powtarzalność |
 | `export-import.test.mjs` | 23 | kompletność eksportu v2, import plików v1 i v2, round-trip (eksport → usunięcie → import = te same dane), brak duplikatów przy ponownym imporcie, walidacja każdej sekcji pliku, odrzucanie złych plików |
 | `czestosc.test.mjs` | 8 | kolejność w karcie Energia: skróty i ranking wg liczby dotknięć z 30 dni (kilka dziennie liczy się osobno, wartość bez znaczenia), granice okien, remisy, limit 5 pozycji |
 | `contract.test.mjs` | 8 | strażnik zasad danych (opis niżej) |
@@ -122,6 +124,23 @@ Drobne obserwacje, opisane w samych testach:
 
 Po decyzji wystarczy zmienić kod i odpowiedni test.
 
+## Dane testowe do ręcznego testu UI
+
+`tests/dane-testowe/generuj.mjs` tworzy wymyśloną, ale realistyczną historię z 61 dni: Bartek, 34 lata, Warszawa. Są w niej oceny nastroju i energii, operacje energii, plan dnia, 5 leków z punktualnością (także pominięte i brakujące dawki), pomiary wagi, badania wypalenia, strategie i rekordy stopera. Fabuła ma wyraźne fazy (spokój, przeciążenie w pracy, kryzys po rozstaniu, zwolnienie lekarskie, powolna poprawa), więc wykresy Tydzień i Miesiąc mają co pokazać. To dane do ręcznego testu UI; `dane-testowe.test.mjs` pilnuje tylko, że generator działa, obejmuje każdy klucz danych, a jego kopia importuje się w całości.
+
+```bash
+node tests/dane-testowe/generuj.mjs                      # historia kończąca się dziś
+node tests/dane-testowe/generuj.mjs --koniec=2026-10-15  # kończąca się wskazanego dnia (nie w przyszłości)
+node tests/dane-testowe/generuj.mjs --out=/inny/katalog  # gdzie zapisać pliki (domyślnie katalog główny repo)
+```
+
+Powstają dwa pliki w katalogu głównym repo, oba w `.gitignore`:
+
+- `dane-testowe.html`: opis fabuły i przycisk „Wczytaj dane i otwórz aplikację”. Przycisk **zastępuje** wszystkie dane „Nastroju” pod tym adresem, np. `http://localhost:8123/dane-testowe.html` po `python3 -m http.server 8123`. Działa tylko na tym samym adresie co aplikacja.
+- `dane-testowe.json`: zwykła kopia v2 do importu w Ustawieniach. Nadaje się np. do kopii testowej PR (artefakt), gdzie strona `.html` nie ma dostępu do pamięci aplikacji. Import nie przywraca ustawień, więc moduł Waga trzeba potem włączyć w Ustawieniach.
+
+Dane są powtarzalne (stałe ziarno losowania). Fabuła jest przesuwana w czasie tak, żeby kończyła się dniem `--koniec`. Wpisy z dzisiejszego dnia zależą od bieżącej godziny: późniejsze pory zostają puste. Przy nowym kluczu albo polu danych warto dopisać je do generatora, żeby ręczny test od razu je pokazał.
+
 ## Pliki
 
 ```
@@ -132,8 +151,12 @@ tests/
 ├── core.test.mjs           rdzeń: oceny, ustawienia, przypomnienia, samouczek
 ├── energy.test.mjs         moduł Energia
 ├── leki.test.mjs           moduł Leki
+├── waga.test.mjs           moduł Waga
+├── dane-testowe.test.mjs   generator przykładowego użytkownika
 ├── export-import.test.mjs  kopia JSON
 ├── contract.test.mjs       strażnik zasad danych
+├── dane-testowe/
+│   └── generuj.mjs         generator danych do ręcznego testu UI (pilnuje go dane-testowe.test.mjs)
 └── fixtures/
     ├── export-v1.json      przykładowa kopia z wersji 1
     └── export-v2.json      przykładowa kopia v2 z danymi w każdej sekcji

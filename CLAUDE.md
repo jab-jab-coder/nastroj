@@ -76,6 +76,7 @@ gałąź → commit (testy przed każdym commitem) → push (GitHub Actions „T
 | `app.js` | rdzeń: oceny, Tydzień/Miesiąc, ustawienia, przypomnienia, eksport/import, start aplikacji |
 | `energy.js` | moduł Energia (energy accounting, plan, badania, strategie, stoper) |
 | `leki.js` | moduł Leki (format danych opisany na początku pliku) |
+| `waga.js` | moduł Waga (format danych opisany na początku pliku) |
 | `samouczek.js` | samouczek „Pierwsze kroki” |
 | `komplementy.js` | słownik komplementów |
 | `dzik.js`, `tama.js`, `animals-together.js` | ukryte widoki-zabawy |
@@ -84,10 +85,11 @@ gałąź → commit (testy przed każdym commitem) → push (GitHub Actions „T
 | `pobierz.html` | strona instalacji dla znajomych |
 | `icons/` | ikony, mordki zwierząt, QR |
 | `tests/`, `.github/workflows/testy.yml` | testy i CI |
+| `tests/dane-testowe/generuj.mjs` | generator przykładowych danych do ręcznego testu UI (wynik w `.gitignore`; pilnuje go `tests/dane-testowe.test.mjs`) |
 
 - **Kolejność skryptów** (wszystkie `defer`, wspólny zakres globalny):
-  `komplementy.js → energy.js → leki.js → dzik.js → animals-together.js → tama.js → samouczek.js → app.js`.
-  `app.js` na końcu wywołuje m.in. `energyInit()`, `medsInit()`, `navInit()`, `tutMaybeStart()`.
+  `komplementy.js → energy.js → leki.js → waga.js → dzik.js → animals-together.js → tama.js → samouczek.js → app.js`.
+  `app.js` na końcu wywołuje m.in. `energyInit()`, `medsInit()`, `weightInit()`, `navInit()`, `tutMaybeStart()`.
 - **Nowy plik JS aplikacji** dopisz w 4 miejscach: `index.html` (kolejność), `SHELL` w `sw.js`,
   `APP_FILES` w `tests/harness.mjs`, `APP` w `tests/pokrycie.mjs`. Nowy plik statyczny (CSS, ikona) — do `SHELL`.
 - **UI:** każdy widok to `renderX()` budujące HTML. Zdarzenia delegowane na `document` w `app.js`
@@ -104,6 +106,9 @@ gałąź → commit (testy przed każdym commitem) → push (GitHub Actions „T
 - Nowy **klucz techniczny**: `TECHNICAL` w `tests/contract.test.mjs` z uzasadnieniem, dlaczego nie trafia do kopii.
 - Nowe **pole w zapisywanym obiekcie**: `FIELDS` w `tests/contract.test.mjs` + opis formatu w `README.md`.
 - Testy nie obejmują wyglądu, wykresów SVG, gier, service workera (poza kasowaniem starych cache) ani telefonu — do tego jest kopia testowa.
+- **Dane do ręcznego testu:** `node tests/dane-testowe/generuj.mjs` → `dane-testowe.html` (wczytanie na lokalnym serwerze)
+  i `dane-testowe.json` (import, np. do kopii testowej). Nowy klucz lub pole danych — dopisz też do generatora.
+  Opis: `tests/README.md` → „Dane testowe do ręcznego testu UI”.
 
 ## Dane — zasady nienaruszalne
 
@@ -111,7 +116,7 @@ gałąź → commit (testy przed każdym commitem) → push (GitHub Actions „T
   `nastroj-state`). Nic nie opuszcza urządzenia, żadnej analityki.
 - **Klucze** — źródło prawdy: `EXPORT_FIELDS` (dane, trafiają do kopii JSON) i `TECHNICAL` (techniczne).
   Obecnie: dane — `nastroj.` + `entries.v1` (oceny `{v,t,e}`), `settings.v1`, `activities.v1`, `energy.v1`,
-  `plan.v1`, `surveys.v1`, `strategies.v1`, `records.v1`, `meds.v1`, `medpacks.v1`, `medlog.v1`;
+  `plan.v1`, `surveys.v1`, `strategies.v1`, `records.v1`, `meds.v1`, `medpacks.v1`, `medlog.v1`, `measurelog.v1`;
   techniczne — `schema`, `backup.pre-v2`, `notified.v1`, `compliment.v1` (nieużywany), `compliment.v2`.
 - Zgodność wstecz: nigdy nie zmieniaj znaczenia istniejących pól ani kluczy — tylko dodawaj nowe.
   Klucz raz dodany nie znika z kodu (pilnuje `contract.test.mjs`).

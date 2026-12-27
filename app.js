@@ -271,6 +271,7 @@ function renderToday() {
         <div class="eyebrow">${isToday ? 'Dziś' : esc(fmt(ui.day, { weekday: 'long' }))}</div>
         <h1>${esc(fmt(ui.day, { day: 'numeric', month: 'long' }))}</h1>`)}
     ${energyOn() ? saldoChipHtml(key) : ''}
+    ${weightTodayAt(key, 'top')}
     <div class="tl" role="group" aria-label="Oś doby od ${clockMin(dayStartMin())} do ${clockMin(dayStartMin())}">
       ${SLOTS.map((s, i) => `<div class="tl-row">
         ${dayRailSeg(s, i, key, isToday)}
@@ -279,6 +280,7 @@ function renderToday() {
           : slotCard(s, key, s.id === cur, s.id !== cur)}${medsOn() ? medsTodayHtml(key, s.id) : ''}</div>
       </div>`).join('')}
     </div>
+    ${weightTodayAt(key, 'bottom')}
   `;
 }
 
@@ -668,6 +670,7 @@ function renderWeek() {
       <div class="detail" id="week-detail">${detailHtml(ui.selWeek)}</div>
     </div>
     ${medsOn() ? medsChartCard(days.map(dkey), 'week') : ''}
+    ${weightOn() ? weightChartCard(days.map(dkey), 'week') : ''}
     <div class="card"><h3>Średnio o porach dnia</h3>${slotAvgHtml(st.per)}</div>
   `;
 }
@@ -713,6 +716,7 @@ function renderMonth() {
       <div class="detail" id="month-detail">${detailHtml(ui.selMonth)}</div>
     </div>
     ${medsOn() ? medsChartCard(days.map(dkey), 'month') : ''}
+    ${weightOn() ? weightChartCard(days.map(dkey), 'month') : ''}
     <div class="card"><h3>Średnio o porach dnia</h3>${slotAvgHtml(st.per)}</div>
   `;
 }
@@ -1029,6 +1033,8 @@ function renderSettings() {
 
     ${medsSettingsHtml()}
 
+    ${weightSettingsHtml()}
+
     ${energySettingsHtml()}
 
     ${installPrompt ? `
@@ -1039,7 +1045,7 @@ function renderSettings() {
 
     <div class="card">
       <h3>Dane</h3>
-      <p class="note" style="margin:0 0 12px">Wszystko jest zapisane tylko na tym urządzeniu: ${total} ocen nastroju, ${ec.logs} operacji energii, ${ec.acts} czynności, ${ec.surveys} wyników badań${ec.records ? `, ${ec.records} rekordów stopera` : ''}${mc.meds ? `, leki: ${mc.meds} (wpisy: ${mc.logs})` : ''}. Rób czasem kopię zapasową.</p>
+      <p class="note" style="margin:0 0 12px">Wszystko jest zapisane tylko na tym urządzeniu: ${total} ocen nastroju, ${ec.logs} operacji energii, ${ec.acts} czynności, ${ec.surveys} wyników badań${ec.records ? `, ${ec.records} rekordów stopera` : ''}${mc.meds ? `, leki: ${mc.meds} (wpisy: ${mc.logs})` : ''}${weightKeys().length ? `, pomiary wagi: ${weightKeys().length}` : ''}. Rób czasem kopię zapasową.</p>
       <div class="stack">
         <button class="btn soft block" data-act="export">Eksportuj kopię (JSON)</button>
         <button class="btn soft block" data-act="import">Importuj kopię</button>
@@ -1857,7 +1863,7 @@ document.addEventListener('click', async ev => {
       }
       break;
     default:
-      if (!tutClick(act) && !medsClick(act, el)) energyClick(act, el);
+      if (!tutClick(act) && !medsClick(act, el) && !weightClick(act, el)) energyClick(act, el);
   }
 });
 
@@ -1889,7 +1895,7 @@ document.addEventListener('change', async ev => {
   } else if (t.id === 'import-file' && t.files[0]) {
     importData(t.files[0]);
     t.value = '';
-  } else if (!medsChange(t)) {
+  } else if (!medsChange(t) && !weightChange(t)) {
     energyChange(t);
   }
 });
@@ -2024,7 +2030,7 @@ async function importData(file) {
     store(KEY_ENTRIES, entries);
     const en = energyImport(data);   // pliki z wersji 1 nie mają tych pól — wtedy nic się nie dzieje
     syncState(); renderSettings();
-    toast(`Zaimportowano: ${n} ocen${en.logs || en.acts ? `, ${en.logs} operacji energii, ${en.acts} czynności` : ''}${en.surveys ? `, ${en.surveys} badań` : ''}${en.records ? `, ${en.records} rekordów stopera` : ''}${en.meds || en.medlogs ? `, leki: ${en.meds} (wpisy: ${en.medlogs})` : ''}`);
+    toast(`Zaimportowano: ${n} ocen${en.logs || en.acts ? `, ${en.logs} operacji energii, ${en.acts} czynności` : ''}${en.surveys ? `, ${en.surveys} badań` : ''}${en.records ? `, ${en.records} rekordów stopera` : ''}${en.meds || en.medlogs ? `, leki: ${en.meds} (wpisy: ${en.medlogs})` : ''}${en.weights ? `, pomiary wagi: ${en.weights}` : ''}`);
   } catch {
     toast('Nieprawidłowy plik kopii');
   }
@@ -2169,6 +2175,7 @@ navigator.storage?.persist?.().catch(() => {});
 
 energyInit();
 medsInit();
+weightInit();
 
 // Skróty aplikacji z manifestu (przytrzymanie ikony, Android „Tryby i procedury”): ./?widok=stoper
 // Parametr czyścimy z paska adresu, żeby odświeżenie nie otwierało ponownie tego samego widoku.
