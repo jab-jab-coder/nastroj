@@ -117,9 +117,10 @@ describe('waga: ustawienia i widoki', () => {
     assert.equal(app.stored(KEY)[TODAY][0].t, new Date(`${TODAY}T07:00:00`).getTime());
   });
 
-  test('ukryty wynik nie pojawia się na Dziś', () => {
+  test('zapisana waga jest w tytule karty; ukryty wynik nie pojawia się na Dziś', () => {
     const log = { [YESTERDAY]: entry(70.5) };
     assert.match(start(log).call('weightTodayHtml', TODAY), /70,5 kg/);
+    assert.match(start(log).call('weightTodayHtml', YESTERDAY), /Waga: 70,5 kg<\/b>/);
     for (const k of [TODAY, YESTERDAY]) assert.doesNotMatch(start(log, { last: false }).call('weightTodayHtml', k), /70,5/);
   });
 

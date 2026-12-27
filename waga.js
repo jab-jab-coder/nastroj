@@ -69,12 +69,12 @@ const weightTodayAt = (k, pos) => (weightOn() && (settings.weight.pos === 'top' 
 
 function weightTodayHtml(k) {
   const e = weightAt(k), last = e ? null : weightLast(k), show = settings.weight.last;
-  const info = e ? `✓ ${hhmm(e.t)}${show ? ` · ${kg(e.v)} kg` : ' · zapisano'}`
+  const info = e ? `✓ zapisano ${hhmm(e.t)}`
     : last && show ? `ostatnio ${kg(last.v)} kg · ${fmt(parseKey(last.k), { day: 'numeric', month: 'short' })}`
       : 'dotknij, żeby wpisać';
   return `
     <section class="card weight${e ? ' done' : ''}" aria-label="Waga">
-      <button class="mname" data-act="w-open" data-k="${k}"><b>⚖️ Waga</b><small>${esc(info)}</small></button>
+      <button class="mname" data-act="w-open" data-k="${k}"><b>⚖️ Waga${e && show ? `: ${kg(e.v)} kg` : ''}</b><small>${esc(info)}</small></button>
       <button class="mcheck${e ? ' done' : ''}" style="--mc:${WEIGHT_COLOR}" data-act="w-open" data-k="${k}" aria-label="${e ? 'Popraw wagę' : 'Wpisz wagę'}">${e ? '✓' : '＋'}</button>
     </section>`;
 }
